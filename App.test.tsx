@@ -1,56 +1,45 @@
+import React from 'react';
+import { render, screen } from '@testing-library/react-native';
+import { Layout } from './App';
 import { useAuth } from './app/context/AuthContext';
 
 jest.mock('./app/context/AuthContext');
+jest.mock('@react-navigation/native', () => ({
+  NavigationContainer: ({ children }: any) => children,
+}));
+jest.mock('@react-navigation/native-stack', () => ({
+  createNativeStackNavigator: () => ({
+    Navigator: ({ children }: any) => children,
+    Screen: ({ component: Component }: any) => <Component />,
+  }),
+}));
 
 const mockUseAuth = useAuth as jest.MockedFunction<typeof useAuth>;
 
-describe('App Authentication Logic', () => {
+describe('App Layout', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  it('should provide authentication state for login flow', () => {
+  it('renders Login screen when user is not authenticated', () => {
     mockUseAuth.mockReturnValue({
       authState: { token: null, authenticated: false },
       onLogout: jest.fn(),
     });
     
-    const { authState } = useAuth();
-    expect(authState?.authenticated).toBe(false);
-    expect(authState?.token).toBeNull();
+    const { getByTestId } = render(<Layout />);
+    expect(getByTestId('email-input')).toBeDefined();
+    expect(getByTestId('password-input')).toBeDefined();
   });
 
-  it('should provide authentication state for authenticated flow', () => {
+  it('renders Home screen when user is authenticated', () => {
     mockUseAuth.mockReturnValue({
       authState: { token: 'test-token', authenticated: true },
       onLogout: jest.fn(),
     });
     
-    const { authState } = useAuth();
-    expect(authState?.authenticated).toBe(true);
-    expect(authState?.token).toBe('test-token');
-  });
-
-  it('should provide logout function', () => {
-    const mockLogout = jest.fn();
-    mockUseAuth.mockReturnValue({
-      authState: { token: 'token', authenticated: true },
-      onLogout: mockLogout,
-    });
-    
-    const { onLogout } = useAuth();
-    expect(onLogout).toBeDefined();
-    expect(onLogout).toBe(mockLogout);
-  });
-
-  it('should handle null authentication state', () => {
-    mockUseAuth.mockReturnValue({
-      authState: { token: null, authenticated: null },
-      onLogout: jest.fn(),
-    });
-    
-    const { authState } = useAuth();
-    expect(authState?.authenticated).toBeNull();
-    expect(authState?.token).toBeNull();
+    render(<Layout />);
+    // Home screen renders, Login screen does not
+    expect(() => screen.getByTestId('email-input')).toThrow();
   });
 });

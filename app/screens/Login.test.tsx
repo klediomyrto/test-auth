@@ -95,4 +95,16 @@ describe("Login Screen Logic", () => {
       expect(global.alert).toHaveBeenCalledWith("User exists");
     });
   });
+
+  it("renders email and password inputs on initial load", () => {
+    const { getByTestId } = render(<Login />);
+
+    const emailInput = getByTestId("email-input");
+    const passwordInput = getByTestId("password-input");
+
+    expect(emailInput).toBeDefined();
+    expect(passwordInput).toBeDefined();
+    expect(emailInput.props.value).toBe("");
+    expect(passwordInput.props.value).toBe("");
+  });
 });

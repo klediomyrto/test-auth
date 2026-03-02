@@ -59,4 +59,30 @@ describe('postUtils', () => {
       expect(recent).toHaveLength(0);
     });
   });
+
+  describe('edge cases', () => {
+    it('handles empty array inputs', () => {
+      expect(sortPostsByTitle([], 'asc')).toEqual([]);
+      expect(filterPostsByUser([], 1)).toEqual([]);
+      expect(updatePostBody([], 1, 'test')).toEqual([]);
+      expect(addTimestampToPosts([], new Date())).toEqual([]);
+      expect(getRecentPosts([], 5)).toEqual([]);
+    });
+
+    it('handles non-existent userId', () => {
+      const result = filterPostsByUser(mockPosts, 999);
+      expect(result).toHaveLength(0);
+    });
+
+    it('handles non-existent postId in updatePostBody', () => {
+      const result = updatePostBody(mockPosts, 999, 'new body');
+      expect(result).toEqual(mockPosts);
+    });
+
+    it('handles posts with missing timestamp in getRecentPosts', () => {
+      const postsWithoutTimestamp = mockPosts.map(p => ({ ...p }));
+      const result = getRecentPosts(postsWithoutTimestamp, 5);
+      expect(result).toEqual([]);
+    });
+  });
 });

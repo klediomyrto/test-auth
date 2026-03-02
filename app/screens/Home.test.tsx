@@ -44,4 +44,11 @@ describe("Home Screen", () => {
       expect(queryByText("user2")).toBeNull();
     });
   });
+
+  it("renders before API responds", () => {
+    mockedAxios.get.mockImplementation(() => new Promise(() => {}));
+
+    const { container } = render(<Home />);
+    expect(container).toBeDefined();
+  });
 });

@@ -34,6 +34,21 @@ describe('AuthContext', () => {
     });
   });
 
+  it('restores token from secure storage on mount', async () => {
+    mockedSecureStore.getItemAsync.mockResolvedValue('stored-token');
+
+    const { result } = renderHook(() => useAuth(), {
+      wrapper: AuthProvider,
+    });
+
+    await waitFor(() => {
+      expect(result.current.authState?.token).toBe('stored-token');
+      expect(result.current.authState?.authenticated).toBe(true);
+    });
+
+    expect(mockedAxios.defaults.headers.common['Authorization']).toBe('Bearer stored-token');
+  });
+
   it('registers user successfully', async () => {
     mockedAxios.post.mockResolvedValueOnce({ data: { email: 'new@test.com' } });
 
@@ -96,6 +111,7 @@ describe('AuthContext', () => {
 
     expect(result.current.authState?.authenticated).toBe(true);
     expect(result.current.authState?.token).toBe('msw-token');
+    expect(mockedAxios.defaults.headers.common['Authorization']).toBe('Bearer msw-token');
   });
 
   it('handles login error', async () => {
@@ -135,5 +151,6 @@ describe('AuthContext', () => {
 
     expect(result.current.authState?.token).toBeNull();
     expect(result.current.authState?.authenticated).toBe(false);
+    expect(mockedAxios.defaults.headers.common['Authorization']).toBe('');
   });
 });
